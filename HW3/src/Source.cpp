@@ -1,4 +1,3 @@
-// DS Homework 3: ChainNode / Chain / ChainIterator / Polynomial(circular list) / Available List
 #include <iostream>
 using namespace std;
 
@@ -11,22 +10,22 @@ template <class T>
 class ChainNode {
     friend class Chain<T>;
     friend class ChainIterator<T>;
-    friend class Polynomial<int>;      // Åı Polynomial ¯àª½±µ¾Ş§@¸`ÂI
+    friend class Polynomial<int>;      // è®“ Polynomial èƒ½ç›´æ¥æ“ä½œç¯€é»
     friend class Polynomial<double>;
 public:
     ChainNode(const T& d = T(), ChainNode<T>* l = 0) : data(d), link(l) {}
 
-    // ---- Available list (bonus)¡G§â¥Î¹Lªº¸`ÂI¦^¦¬¡A¤U¦¸ GetNode ¥ı®³¦^¦¬ªº ----
+    // ---- Available list (bonus)ï¼šæŠŠç”¨éçš„ç¯€é»å›æ”¶ï¼Œä¸‹æ¬¡ GetNode å…ˆæ‹¿å›æ”¶çš„ ----
     static ChainNode<T>* GetNode(const T& d) {
         ChainNode<T>* x;
         if (av) { x = av; av = av->link; x->data = d; x->link = 0; }
         else      x = new ChainNode<T>(d);
         return x;
     }
-    static void RetNode(ChainNode<T>*& x) {   // ¦^¦¬³æ¤@¸`ÂI¡AO(1)
+    static void RetNode(ChainNode<T>*& x) {   // å›æ”¶å–®ä¸€ç¯€é»ï¼ŒO(1)
         x->link = av; av = x; x = 0;
     }
-    static void FreeAvailableList() {         // µ{¦¡µ²§ô«e¯u¥¿ delete
+    static void FreeAvailableList() {         // ç¨‹å¼çµæŸå‰çœŸæ­£ delete
         while (av) { ChainNode<T>* t = av->link; delete av; av = t; }
     }
 private:
@@ -43,8 +42,8 @@ public:
     ChainIterator(ChainNode<T>* startNode = 0) : current(startNode) {}
     T& operator*()  const { return current->data; }
     T* operator->() const { return &current->data; }
-    ChainIterator& operator++() { current = current->link; return *this; } // «e¸m
-    ChainIterator  operator++(int) { ChainIterator old = *this; current = current->link; return old; } // «á¸m
+    ChainIterator& operator++() { current = current->link; return *this; } // å‰ç½®
+    ChainIterator  operator++(int) { ChainIterator old = *this; current = current->link; return old; } // å¾Œç½®
     bool operator!=(const ChainIterator& r) const { return current != r.current; }
     bool operator==(const ChainIterator& r) const { return current == r.current; }
 private:
@@ -85,19 +84,19 @@ public:
         if (!first) last = 0;
         ChainNode<T>::RetNode(t);
     }
-    void Concatenate(Chain<T>& b) {           // this = this + b, b ÅÜªÅ
+    void Concatenate(Chain<T>& b) {           // this = this + b, b è®Šç©º
         if (!b.first) return;
         if (first) last->link = b.first; else first = b.first;
         last = b.last;
         b.first = b.last = 0;
     }
-    void Reverse() {                          // ¤T«ü¼Ğªk O(n)
+    void Reverse() {                          // ä¸‰æŒ‡æ¨™æ³• O(n)
         ChainNode<T>* cur = first, * prev = 0;
         last = first;
         while (cur) { ChainNode<T>* nxt = cur->link; cur->link = prev; prev = cur; cur = nxt; }
         first = prev;
     }
-    void Clear() {                            // O(1) §â¾ã±øÃì±µ¦^ available list
+    void Clear() {                            // O(1) æŠŠæ•´æ¢éˆæ¥å› available list
         if (first) { last->link = ChainNode<T>::av; ChainNode<T>::av = first; first = last = 0; }
     }
 private:
@@ -111,7 +110,7 @@ struct Term {
     Term(T c = T(), int e = 0) : coef(c), exp(e) {}
 };
 
-// Àôª¬¦ê¦C + header node¡]header ªº exp = -1¡A·í§@­ï§L¡^
+// ç’°ç‹€ä¸²åˆ— + header nodeï¼ˆheader çš„ exp = -1ï¼Œç•¶ä½œå“¨å…µï¼‰
 template <class T>
 class Polynomial {
     typedef ChainNode<Term<T> > Node;
@@ -122,7 +121,7 @@ public:
         Node* tail = head;
         for (Node* p = a.head->link; p != a.head; p = p->link) Attach(p->data.coef, p->data.exp, tail);
     }
-    ~Polynomial() {                           // O(1) ¾ã°é¡]§t header¡^ÁÙµ¹ available list
+    ~Polynomial() {                           // O(1) æ•´åœˆï¼ˆå« headerï¼‰é‚„çµ¦ available list
         Node* t = head->link; head->link = Node::av; Node::av = t; head = 0;
     }
     Polynomial& operator=(const Polynomial& a) {
@@ -134,7 +133,7 @@ public:
         Node* p = head->link, * q = b.head->link;
         while (true) {
             if (p->data.exp == q->data.exp) {
-                if (p->data.exp == -1) break;         // ¨âÃä³£¦^¨ì header¡Aµ²§ô
+                if (p->data.exp == -1) break;         // å…©é‚Šéƒ½å›åˆ° headerï¼ŒçµæŸ
                 T s = p->data.coef + q->data.coef;
                 if (s != T(0)) Attach(s, p->data.exp, tail);
                 p = p->link; q = q->link;
@@ -163,7 +162,7 @@ public:
         }
         return sum;
     }
-    friend istream& operator>>(istream& is, Polynomial& x) {   // ¥ı¿é¤J¶µ¼Æ n¡A¦A¿é¤J n ²Õ (coef exp)¡Aexp »¼´î
+    friend istream& operator>>(istream& is, Polynomial& x) {   // å…ˆè¼¸å…¥é …æ•¸ nï¼Œå†è¼¸å…¥ n çµ„ (coef exp)ï¼Œexp éæ¸›
         int n; T c; int e; is >> n;
         x = Polynomial(); Node* tail = x.head;
         while (n--) { is >> c >> e; Attach(c, e, tail); }
@@ -185,9 +184,9 @@ public:
     }
 private:
     Node* head;
-    static void Attach(T c, int e, Node*& tail) {      // ±µ¨ì§Àºİ¨Ã«O«ùÀôª¬
+    static void Attach(T c, int e, Node*& tail) {      // æ¥åˆ°å°¾ç«¯ä¸¦ä¿æŒç’°ç‹€
         Node* n = Node::GetNode(Term<T>(c, e));
-        n->link = tail->link;   // «ü¦^ header
+        n->link = tail->link;   // æŒ‡å› header
         tail->link = n; tail = n;
     }
     Polynomial Negate() const {
