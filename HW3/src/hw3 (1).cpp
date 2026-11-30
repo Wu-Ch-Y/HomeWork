@@ -1,4 +1,3 @@
-// DS Homework 3: ChainNode / Chain / ChainIterator / Polynomial(circular list)
 #include <iostream>
 #include <utility>
 using namespace std;
