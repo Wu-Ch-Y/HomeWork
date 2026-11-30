@@ -27,7 +27,6 @@
 2.程式實作
 -
 ```cpp
-// DS Homework 3: ChainNode / Chain / ChainIterator / Polynomial(circular list) / Available List
 #include <iostream>
 #include <utility>
 using namespace std;
