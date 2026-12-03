@@ -33,27 +33,26 @@ template <class T> class Chain;
 template <class T> class ChainIterator;
 template <class T> class Polynomial;
 
-// ---------------------------------------------------------------- ChainNode
+// --- ChainNode
 template <class T>
 class ChainNode {
     friend class Chain<T>;
     friend class ChainIterator<T>;
-    friend class Polynomial<int>;      // 讓 Polynomial 能直接操作節點
+    friend class Polynomial<int>;
     friend class Polynomial<double>;
 public:
     ChainNode(const T& d = T(), ChainNode<T>* l = 0) : data(d), link(l) {}
 
-    // ---- Available list (bonus)：把用過的節點回收，下次 GetNode 先拿回收的 ----
     static ChainNode<T>* GetNode(const T& d) {
         ChainNode<T>* x;
         if (av) { x = av; av = av->link; x->data = d; x->link = 0; }
         else      x = new ChainNode<T>(d);
         return x;
     }
-    static void RetNode(ChainNode<T>*& x) {   // 回收單一節點，O(1)
+    static void RetNode(ChainNode<T>*& x) { 
         x->link = av; av = x; x = 0;
     }
-    static void FreeAvailableList() {         // 程式結束前真正 delete
+    static void FreeAvailableList() {  
         while (av) { ChainNode<T>* t = av->link; delete av; av = t; }
     }
 private:
@@ -63,7 +62,7 @@ private:
 };
 template <class T> ChainNode<T>* ChainNode<T>::av = 0;
 
-// ------------------------------------------------------------ ChainIterator
+// --- ChainIterator
 template <class T>
 class ChainIterator {
 public:
@@ -78,7 +77,7 @@ private:
     ChainNode<T>* current;
 };
 
-// -------------------------------------------------------------------- Chain
+// ---Chain
 template <class T>
 class Chain {
 public:
@@ -112,33 +111,32 @@ public:
         if (!first) last = 0;
         ChainNode<T>::RetNode(t);
     }
-    void Concatenate(Chain<T>& b) {           // this = this + b, b 變空
+    void Concatenate(Chain<T>& b) {     
         if (!b.first) return;
         if (first) last->link = b.first; else first = b.first;
         last = b.last;
         b.first = b.last = 0;
     }
-    void Reverse() {                          // 三指標法 O(n)
+    void Reverse() {                    
         ChainNode<T>* cur = first, * prev = 0;
         last = first;
         while (cur) { ChainNode<T>* nxt = cur->link; cur->link = prev; prev = cur; cur = nxt; }
         first = prev;
     }
-    void Clear() {                            // O(1) 把整條鏈接回 available list
+    void Clear() {                       
         if (first) { last->link = ChainNode<T>::av; ChainNode<T>::av = first; first = last = 0; }
     }
 private:
     ChainNode<T>* first, * last;
 };
 
-// --------------------------------------------------------------- Polynomial
+// ---Polynomial
 template <class T>
 struct Term {
     T coef; int exp;
     Term(T c = T(), int e = 0) : coef(c), exp(e) {}
 };
 
-// 環狀串列 + header node（header 的 exp = -1，當作哨兵）
 template <class T>
 class Polynomial {
     typedef ChainNode<Term<T> > Node;
@@ -149,7 +147,7 @@ public:
         Node* tail = head;
         for (Node* p = a.head->link; p != a.head; p = p->link) Attach(p->data.coef, p->data.exp, tail);
     }
-    ~Polynomial() {                           // O(1) 整圈（含 header）還給 available list
+    ~Polynomial() {            
         Node* t = head->link; head->link = Node::av; Node::av = t; head = 0;
     }
     Polynomial& operator=(const Polynomial& a) {
@@ -161,7 +159,7 @@ public:
         Node* p = head->link, * q = b.head->link;
         while (true) {
             if (p->data.exp == q->data.exp) {
-                if (p->data.exp == -1) break;         // 兩邊都回到 header，結束
+                if (p->data.exp == -1) break;       
                 T s = p->data.coef + q->data.coef;
                 if (s != T(0)) Attach(s, p->data.exp, tail);
                 p = p->link; q = q->link;
@@ -190,7 +188,7 @@ public:
         }
         return sum;
     }
-    friend istream& operator>>(istream& is, Polynomial& x) {   // 先輸入項數 n，再輸入 n 組 (coef exp)，exp 遞減
+    friend istream& operator>>(istream& is, Polynomial& x) {  
         int n; T c; int e; is >> n;
         x = Polynomial(); Node* tail = x.head;
         while (n--) { is >> c >> e; Attach(c, e, tail); }
@@ -212,9 +210,9 @@ public:
     }
 private:
     Node* head;
-    static void Attach(T c, int e, Node*& tail) {      // 接到尾端並保持環狀
+    static void Attach(T c, int e, Node*& tail) {    
         Node* n = Node::GetNode(Term<T>(c, e));
-        n->link = tail->link;   // 指回 header
+        n->link = tail->link;   
         tail->link = n; tail = n;
     }
     Polynomial Negate() const {
@@ -224,7 +222,7 @@ private:
     }
 };
 
-// --------------------------------------------------------------------- main
+// --- main
 int main() {
     // Chain + Iterator
     Chain<int> x;
