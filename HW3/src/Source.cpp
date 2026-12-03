@@ -5,7 +5,7 @@ template <class T> class Chain;
 template <class T> class ChainIterator;
 template <class T> class Polynomial;
 
-// ---------------------------------------------------------------- ChainNode
+// --------------------------------------------------------------- ChainNode
 template <class T>
 class ChainNode {
     friend class Chain<T>;
